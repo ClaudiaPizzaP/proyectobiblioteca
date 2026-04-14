@@ -1,0 +1,106 @@
+{% extends 'biblioteca/base.html' %}
+{% block title %}Socios — Biblioteca{% endblock %}
+{% block page_title %}Socios{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Socios <span class="text-muted fs-5 fw-normal">({{ page_obj.paginator.count }})</span></h2>
+  <a href="{% url 'socio-create' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Nuevo Socio</a>
+</div>
+
+<!-- Filters -->
+<form method="get" class="card mb-4">
+  <div class="card-body py-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label">Buscar</label>
+        <input type="text" name="q" class="form-control" placeholder="Nombre, email o teléfono…" value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Estado</label>
+        <select name="activo" class="form-select">
+          <option value="">Todos</option>
+          <option value="1" {% if activo == '1' %}selected{% endif %}>Activo</option>
+          <option value="0" {% if activo == '0' %}selected{% endif %}>Inactivo</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Filtrar</button>
+        <a href="{% url 'socio-list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if socios %}
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Teléfono</th>
+          <th>Préstamos</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for socio in socios %}
+        <tr>
+          <td class="text-muted">{{ socio.pk }}</td>
+          <td><a href="{% url 'socio-detail' socio.pk %}" class="text-decoration-none fw-500">{{ socio.nombre }}</a></td>
+          <td><a href="mailto:{{ socio.email }}" class="text-decoration-none text-muted">{{ socio.email }}</a></td>
+          <td>{{ socio.telefono }}</td>
+          <td><span class="badge-activo">{{ socio.num_prestamos }}</span></td>
+          <td>
+            {% if socio.activo %}
+              <span class="badge-disponible">✓ Activo</span>
+            {% else %}
+              <span class="badge-no-disponible">✗ Inactivo</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'socio-detail' socio.pk %}" class="btn btn-outline-secondary btn-sm" title="Ver"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'socio-update' socio.pk %}" class="btn btn-outline-secondary btn-sm" title="Editar"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'socio-delete' socio.pk %}" class="btn btn-outline-secondary btn-sm text-danger" title="Eliminar"><i class="bi bi-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <div class="d-flex justify-content-center py-3">
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&activo={{ activo }}">‹</a></li>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+              <a class="page-link" href="?page={{ num }}&q={{ q }}&activo={{ activo }}">{{ num }}</a>
+            </li>
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&activo={{ activo }}">›</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-people fs-1 d-block mb-2"></i>
+      No se encontraron socios.
+      <div class="mt-2"><a href="{% url 'socio-create' %}" class="btn btn-primary btn-sm">Registrar el primero</a></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

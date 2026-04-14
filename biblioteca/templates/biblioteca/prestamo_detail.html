@@ -1,0 +1,79 @@
+{% extends 'biblioteca/base.html' %}
+{% block title %}Préstamo #{{ prestamo.pk }} — Biblioteca{% endblock %}
+{% block page_title %}Detalle del Préstamo{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Préstamo #{{ prestamo.pk }}</h2>
+  <div class="d-flex gap-2">
+    <a href="{% url 'prestamo-update' prestamo.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Editar</a>
+    <a href="{% url 'prestamo-delete' prestamo.pk %}" class="btn btn-outline-secondary btn-sm text-danger"><i class="bi bi-trash me-1"></i>Eliminar</a>
+    <a href="{% url 'prestamo-list' %}" class="btn btn-outline-secondary btn-sm">← Volver</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-arrow-left-right me-2"></i>Información del Préstamo</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr>
+            <th style="width:40%;font-size:.78rem;color:var(--muted)">Libro</th>
+            <td><a href="{% url 'libro-detail' prestamo.libro.pk %}" class="text-decoration-none fw-500">{{ prestamo.libro.titulo }}</a></td>
+          </tr>
+          <tr>
+            <th style="font-size:.78rem;color:var(--muted)">Socio</th>
+            <td><a href="{% url 'socio-detail' prestamo.socio.pk %}" class="text-decoration-none">{{ prestamo.socio.nombre }}</a></td>
+          </tr>
+          <tr>
+            <th style="font-size:.78rem;color:var(--muted)">Fecha Préstamo</th>
+            <td>{{ prestamo.fecha_prestamo|date:"d/m/Y" }}</td>
+          </tr>
+          <tr>
+            <th style="font-size:.78rem;color:var(--muted)">Fecha Devolución</th>
+            <td>{{ prestamo.fecha_devolucion|date:"d/m/Y"|default:"No establecida" }}</td>
+          </tr>
+          <tr>
+            <th style="font-size:.78rem;color:var(--muted)">Estado</th>
+            <td>
+              {% if prestamo.devuelto %}
+                <span class="badge-devuelto">✓ Devuelto</span>
+              {% elif prestamo.vencido %}
+                <span class="badge-no-disponible">⚠ Vencido</span>
+              {% else %}
+                <span class="badge-pendiente">⏳ Pendiente</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% if prestamo.notas %}
+          <tr>
+            <th style="font-size:.78rem;color:var(--muted)">Notas</th>
+            <td>{{ prestamo.notas }}</td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-book me-2"></i>Libro</div>
+      <div class="card-body">
+        <div class="fw-500 mb-1">{{ prestamo.libro.titulo }}</div>
+        <div class="text-muted small">{{ prestamo.libro.autor }} · {{ prestamo.libro.anio }}</div>
+        <div class="mt-2"><code class="small">{{ prestamo.libro.isbn }}</code></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person me-2"></i>Socio</div>
+      <div class="card-body">
+        <div class="fw-500 mb-1">{{ prestamo.socio.nombre }}</div>
+        <div class="text-muted small"><a href="mailto:{{ prestamo.socio.email }}">{{ prestamo.socio.email }}</a></div>
+        <div class="text-muted small">{{ prestamo.socio.telefono }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'biblioteca/base.html' %}
+{% block title %}{{ accion }} Préstamo — Biblioteca{% endblock %}
+{% block page_title %}{{ accion }} Préstamo{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>{{ accion }} Préstamo</h2>
+  <a href="{% url 'prestamo-list' %}" class="btn btn-outline-secondary btn-sm">← Volver</a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-arrow-left-right me-2"></i>Datos del Préstamo</div>
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+          <hr class="section-divider">
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Guardar</button>
+            <a href="{% url 'prestamo-list' %}" class="btn btn-outline-secondary">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

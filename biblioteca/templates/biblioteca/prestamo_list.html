@@ -1,0 +1,108 @@
+{% extends 'biblioteca/base.html' %}
+{% block title %}Préstamos — Biblioteca{% endblock %}
+{% block page_title %}Préstamos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Préstamos <span class="text-muted fs-5 fw-normal">({{ page_obj.paginator.count }})</span></h2>
+  <a href="{% url 'prestamo-create' %}" class="btn btn-primary"><i class="bi bi-file-earmark-plus me-1"></i>Nuevo Préstamo</a>
+</div>
+
+<!-- Filters -->
+<form method="get" class="card mb-4">
+  <div class="card-body py-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label">Buscar</label>
+        <input type="text" name="q" class="form-control" placeholder="Título del libro o nombre del socio…" value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Estado</label>
+        <select name="devuelto" class="form-select">
+          <option value="">Todos</option>
+          <option value="0" {% if devuelto == '0' %}selected{% endif %}>Pendiente</option>
+          <option value="1" {% if devuelto == '1' %}selected{% endif %}>Devuelto</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Filtrar</button>
+        <a href="{% url 'prestamo-list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if prestamos %}
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Libro</th>
+          <th>Socio</th>
+          <th>Fecha Préstamo</th>
+          <th>Fecha Devolución</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prestamos %}
+        <tr>
+          <td class="text-muted">{{ p.pk }}</td>
+          <td><a href="{% url 'libro-detail' p.libro.pk %}" class="text-decoration-none fw-500">{{ p.libro.titulo|truncatechars:35 }}</a></td>
+          <td><a href="{% url 'socio-detail' p.socio.pk %}" class="text-decoration-none">{{ p.socio.nombre }}</a></td>
+          <td>{{ p.fecha_prestamo|date:"d/m/Y" }}</td>
+          <td>{{ p.fecha_devolucion|date:"d/m/Y"|default:"—" }}</td>
+          <td>
+            {% if p.devuelto %}
+              <span class="badge-devuelto">✓ Devuelto</span>
+            {% elif p.vencido %}
+              <span class="badge-no-disponible">⚠ Vencido</span>
+            {% else %}
+              <span class="badge-pendiente">⏳ Pendiente</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'prestamo-detail' p.pk %}" class="btn btn-outline-secondary btn-sm" title="Ver"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'prestamo-update' p.pk %}" class="btn btn-outline-secondary btn-sm" title="Editar"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'prestamo-delete' p.pk %}" class="btn btn-outline-secondary btn-sm text-danger" title="Eliminar"><i class="bi bi-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <div class="d-flex justify-content-center py-3">
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&devuelto={{ devuelto }}">‹</a></li>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+              <a class="page-link" href="?page={{ num }}&q={{ q }}&devuelto={{ devuelto }}">{{ num }}</a>
+            </li>
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&devuelto={{ devuelto }}">›</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-arrow-left-right fs-1 d-block mb-2"></i>
+      No se encontraron préstamos.
+      <div class="mt-2"><a href="{% url 'prestamo-create' %}" class="btn btn-primary btn-sm">Registrar el primero</a></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

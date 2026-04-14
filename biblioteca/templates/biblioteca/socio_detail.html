@@ -1,0 +1,63 @@
+{% extends 'biblioteca/base.html' %}
+{% block title %}{{ socio.nombre }} — Biblioteca{% endblock %}
+{% block page_title %}Detalle del Socio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>{{ socio.nombre }}</h2>
+  <div class="d-flex gap-2">
+    <a href="{% url 'socio-update' socio.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-pencil me-1"></i>Editar</a>
+    <a href="{% url 'socio-delete' socio.pk %}" class="btn btn-outline-secondary btn-sm text-danger"><i class="bi bi-trash me-1"></i>Eliminar</a>
+    <a href="{% url 'socio-list' %}" class="btn btn-outline-secondary btn-sm">← Volver</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person me-2"></i>Información</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th style="width:40%;font-size:.78rem;color:var(--muted)">Nombre</th><td>{{ socio.nombre }}</td></tr>
+          <tr><th style="font-size:.78rem;color:var(--muted)">Email</th><td><a href="mailto:{{ socio.email }}">{{ socio.email }}</a></td></tr>
+          <tr><th style="font-size:.78rem;color:var(--muted)">Teléfono</th><td>{{ socio.telefono }}</td></tr>
+          <tr>
+            <th style="font-size:.78rem;color:var(--muted)">Estado</th>
+            <td>{% if socio.activo %}<span class="badge-disponible">✓ Activo</span>{% else %}<span class="badge-no-disponible">✗ Inactivo</span>{% endif %}</td>
+          </tr>
+          <tr><th style="font-size:.78rem;color:var(--muted)">Registrado</th><td>{{ socio.registrado_en|date:"d/m/Y" }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-arrow-left-right me-2"></i>Préstamos ({{ prestamos.count }})</span>
+        <a href="{% url 'prestamo-create' %}" class="btn btn-sm" style="color:var(--paper);border:1px solid rgba(245,240,232,.3);border-radius:0;font-size:.72rem;">+ Nuevo</a>
+      </div>
+      <div class="card-body p-0">
+        {% if prestamos %}
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Libro</th><th>Préstamo</th><th>Devolución</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            {% for p in prestamos %}
+            <tr>
+              <td><a href="{% url 'libro-detail' p.libro.pk %}" class="text-decoration-none">{{ p.libro.titulo|truncatechars:35 }}</a></td>
+              <td>{{ p.fecha_prestamo|date:"d/m/Y" }}</td>
+              <td>{{ p.fecha_devolucion|date:"d/m/Y"|default:"—" }}</td>
+              <td>{% if p.devuelto %}<span class="badge-devuelto">Devuelto</span>{% else %}<span class="badge-pendiente">Pendiente</span>{% endif %}</td>
+              <td><a href="{% url 'prestamo-detail' p.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eye"></i></a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-3 text-muted small">Sin préstamos registrados.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

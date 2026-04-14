@@ -1,0 +1,119 @@
+{% extends 'biblioteca/base.html' %}
+{% block title %}Dashboard — Biblioteca{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Vista General</h2>
+  <small class="text-muted">Resumen del sistema</small>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-label">Total Libros</div>
+      <div class="stat-value">{{ total_libros }}</div>
+      <i class="bi bi-book stat-icon"></i>
+      <div class="stat-accent"></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-label">Libros Disponibles</div>
+      <div class="stat-value">{{ libros_disponibles }}</div>
+      <i class="bi bi-check-circle stat-icon"></i>
+      <div class="stat-accent" style="background:var(--gold)"></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-label">Socios Activos</div>
+      <div class="stat-value">{{ total_socios }}</div>
+      <i class="bi bi-people stat-icon"></i>
+      <div class="stat-accent" style="background:var(--accent2)"></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-label">Préstamos Activos</div>
+      <div class="stat-value">{{ prestamos_activos }}</div>
+      <i class="bi bi-arrow-left-right stat-icon"></i>
+      <div class="stat-accent" style="background:#e74c3c"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent loans -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-clock-history me-2"></i>Últimos Préstamos</span>
+    <a href="{% url 'prestamo-list' %}" class="btn btn-sm" style="color:var(--paper);border:1px solid rgba(245,240,232,.3);border-radius:0;font-size:.72rem;">Ver todos →</a>
+  </div>
+  <div class="card-body p-0">
+    {% if ultimos_prestamos %}
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Libro</th>
+          <th>Socio</th>
+          <th>Fecha Préstamo</th>
+          <th>Devolución</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in ultimos_prestamos %}
+        <tr>
+          <td><a href="{% url 'prestamo-detail' p.pk %}" class="text-decoration-none fw-500">{{ p.libro.titulo|truncatechars:40 }}</a></td>
+          <td>{{ p.socio.nombre }}</td>
+          <td>{{ p.fecha_prestamo|date:"d/m/Y" }}</td>
+          <td>{{ p.fecha_devolucion|date:"d/m/Y"|default:"—" }}</td>
+          <td>
+            {% if p.devuelto %}
+              <span class="badge-devuelto">Devuelto</span>
+            {% else %}
+              <span class="badge-pendiente">Pendiente</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+      No hay préstamos registrados aún.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Quick links -->
+<div class="row g-3 mt-1">
+  <div class="col-md-4">
+    <a href="{% url 'libro-create' %}" class="text-decoration-none">
+      <div class="stat-card text-center py-3">
+        <i class="bi bi-book-fill fs-3 d-block mb-1 text-muted"></i>
+        <div class="fw-500">Agregar Libro</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'socio-create' %}" class="text-decoration-none">
+      <div class="stat-card text-center py-3">
+        <i class="bi bi-person-plus-fill fs-3 d-block mb-1 text-muted"></i>
+        <div class="fw-500">Nuevo Socio</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'prestamo-create' %}" class="text-decoration-none">
+      <div class="stat-card text-center py-3">
+        <i class="bi bi-file-earmark-plus-fill fs-3 d-block mb-1 text-muted"></i>
+        <div class="fw-500">Registrar Préstamo</div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}
